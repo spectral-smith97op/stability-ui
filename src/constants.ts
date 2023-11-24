@@ -1,2 +1,34 @@
-export const platform = "0x81aAF52E125D2CE16E8c406Cd7ED6f57961628A2";
-export const walletConnectProjectId = "12a65603dc5ad4317b3bc1be13138687";
+const TABLE = [
+  { name: "Name", keyName: "name", sortType: "none", dataType: "string" },
+  {
+    name: "Type",
+    keyName: "type",
+    sortType: "none",
+    dataType: "string",
+    cssAdd: "hidden lg:table-cell",
+  },
+  {
+    name: "Strategy",
+    keyName: "strategy",
+    sortType: "none",
+    dataType: "string",
+    cssAdd: "hidden md:table-cell",
+  },
+  {
+    name: "Balance",
+    keyName: "balance",
+    sortType: "none",
+    dataType: "number",
+  },
+  {
+    name: "Price",
+    keyName: "shareprice",
+    sortType: "none",
+    dataType: "number",
+  },
+  { name: "TVL", keyName: "tvl", sortType: "none", dataType: "number" },
+  { name: "APR", keyName: "apr", sortType: "none", dataType: "number" },
+];
+const PAGINATION_VAULTS = 20;
+
+export { TABLE, PAGINATION_VAULTS };
