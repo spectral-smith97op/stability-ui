@@ -1,8 +1,12 @@
 import { useEffect, useRef } from "react";
 
+import { useStore } from "@nanostores/react";
+
 import { TimeDifferenceIndicator } from "@components";
 
-import { calculateAPY, formatFromBigInt } from "@utils";
+import { hideFeeApr } from "@store";
+
+import { formatFromBigInt } from "@utils";
 import type { TAPRModal } from "@types";
 
 interface IProps {
@@ -12,10 +16,16 @@ interface IProps {
 
 const APRModal: React.FC<IProps> = ({ state, setModalState }) => {
   const modalRef: any = useRef(null);
+
+  const $hideFeeAPR = useStore(hideFeeApr);
+
   const handleClickOutside = (event: React.MouseEvent | MouseEvent) => {
     if (modalRef.current && !modalRef.current.contains(event.target)) {
       setModalState({
         apr: "",
+        apy: "",
+        aprWithoutFees: "",
+        apyWithoutFees: "",
         assetsWithApr: "",
         daily: 0,
         assetsAprs: 0,
@@ -25,8 +35,6 @@ const APRModal: React.FC<IProps> = ({ state, setModalState }) => {
       });
     }
   };
-
-  const APY = calculateAPY(state.apr).toFixed(2);
 
   const strategyAPR = formatFromBigInt(state.strategyApr, 3).toFixed(2);
 
@@ -50,6 +58,9 @@ const APRModal: React.FC<IProps> = ({ state, setModalState }) => {
           onClick={() => {
             setModalState({
               apr: "",
+              apy: "",
+              aprWithoutFees: "",
+              apyWithoutFees: "",
               assetsWithApr: "",
               daily: 0,
               assetsAprs: 0,
@@ -121,16 +132,24 @@ const APRModal: React.FC<IProps> = ({ state, setModalState }) => {
           <div className="text-[12px] sm:text-[16px] w-full">
             <div className="font-bold flex items-center justify-between">
               <p>Total APY</p>
-              <p className="text-end">{APY}%</p>
+
+              <p className="text-end">
+                {$hideFeeAPR ? state.apyWithoutFees : state.apy}%
+              </p>
             </div>
+
             <div className="font-bold flex items-center justify-between">
               <p>Total APR</p>
-              <p className="text-end">{state.apr}%</p>
+              <p className="text-end">
+                {$hideFeeAPR ? state.aprWithoutFees : state.apr}%
+              </p>
             </div>
             {!!state.assetsAprs && (
               <div className="flex items-center justify-between">
                 <p>Pool swap fees APR</p>
-                <p className="text-end">{state.assetsAprs.toFixed(2)}%</p>
+                <p className={`${$hideFeeAPR && "line-through"} text-end`}>
+                  {state.assetsAprs.toFixed(2)}%
+                </p>
               </div>
             )}
             <div className="flex items-center justify-between">
@@ -139,7 +158,12 @@ const APRModal: React.FC<IProps> = ({ state, setModalState }) => {
             </div>
             <div className="flex items-center justify-between">
               <p>Daily yield</p>
-              <p className="text-end">{state.daily}%</p>
+              <p className="text-end">
+                {$hideFeeAPR
+                  ? (Number(state.aprWithoutFees) / 365).toFixed(2)
+                  : state.daily}
+                %
+              </p>
             </div>
           </div>
           <div className="flex items-center justify-between w-full">
