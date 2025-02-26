@@ -47,7 +47,7 @@ const Timer: React.FC<IProps> = ({ start, end }) => {
   return (
     <div className="font-manrope text-[24px] font-bold text-center">
       <h3>{status === "beforeStart" ? "Starts" : "Ends"} in:</h3>
-      <h5> {formatTime(timeLeft)}</h5>
+      <h5>{formatTime(timeLeft)}</h5>
     </div>
   );
 };
