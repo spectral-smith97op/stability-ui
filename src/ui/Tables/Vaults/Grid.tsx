@@ -1,4 +1,4 @@
-import { Rewards } from "./Rewards";
+import { RewardsCarousel } from "../../RewardsCarousel";
 import { StrategyBadge } from "./StrategyBadge";
 
 import { formatNumber } from "@utils";
@@ -46,7 +46,7 @@ const Grid: React.FC<IProps> = ({ APRs, vault, setModalState }) => {
             <span className="font-semibold text-[16px] max-w-[130px] truncate overflow-hidden whitespace-nowrap">
               {vault.assetsSymbol}
             </span>
-            <Rewards
+            <RewardsCarousel
               address={vault.address}
               symbol={vault.symbol}
               points={POINTS}
