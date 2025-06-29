@@ -29,16 +29,16 @@ const TableColumnSort: React.FC<TProps> = ({
   setTableData,
 }) => {
   const styles: Record<string, string> = {
-    Rank: "hidden md:block w-[10%] justify-start",
-    Address: "w-[20%] hidden md:block justify-start",
+    Rank: "hidden md:flex w-[10%] justify-start",
+    Address: "w-[20%] hidden md:flex justify-start",
     Earned: "w-[30%] md:w-[25%] justify-start md:justify-end px-2 md:px-4",
     Deposit: "w-[30%] md:w-[20%] justify-end px-2 md:px-4",
-    Status: "w-[10%] justify-start",
+    Status: "hidden lg:flex w-[10%] justify-start",
     Name: "w-[20%] justify-start",
-    Dates: "w-[20%] justify-start",
-    Task: "w-[20%] justify-end",
-    Rewards: "w-[20%] justify-end",
-    Quest: "w-[10%] justify-end",
+    Dates: "hidden lg:flex w-[20%] justify-start",
+    Task: "hidden lg:flex w-[20%] justify-end",
+    Rewards: "w-full lg:w-[20%] justify-end",
+    Quest: "hidden lg:flex w-[10%] justify-end",
     "Earned in Metavaults":
       "w-[40%] md:w-[25%] justify-center md:justify-end px-2 md:px-4",
   };
