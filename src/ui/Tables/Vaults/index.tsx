@@ -1,4 +1,4 @@
-import { EmptyTable } from "./EmptyTable";
+import { EmptyTable } from "../EmptyTable";
 import { Grid } from "./Grid";
 import { Row } from "./Row";
 
