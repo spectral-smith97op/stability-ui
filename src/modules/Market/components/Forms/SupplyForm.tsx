@@ -333,7 +333,7 @@ const SupplyForm: React.FC<TProps> = ({ network, market, asset, assets }) => {
   }, [$connected, $account, $currentChainID, $lastTx]);
 
   return (
-    <div className="flex flex-col gap-6 bg-[#111114] border border-[#232429] rounded-xl p-4 md:p-6 w-full lg:w-1/3">
+    <div className="flex flex-col gap-6 bg-[#111114] border border-[#232429] rounded-xl p-4 md:p-6 w-full lg:w-1/3 md:min-w-[350px]">
       <div className="flex flex-col gap-4">
         <span className="font-semibold text-[20px] leading-7">
           Supply {assetData?.symbol}
@@ -353,27 +353,25 @@ const SupplyForm: React.FC<TProps> = ({ network, market, asset, assets }) => {
             {usdValue}
           </div>
         </label>
-        <div className="flex flex-col gap-2 text-[16px] leading-6">
-          <div className="flex items-center justify-between">
-            <span className="text-[#7C7E81] font-medium">Wallet balance</span>
-            <div className="flex items-start gap-2">
-              <span className="font-semibold">
-                {formatNumber(
-                  reservesData[asset?.address as TAddress]?.balance ?? 0,
-                  "format"
-                )}{" "}
-                {assetData?.symbol}
-              </span>
-              <button
-                className={cn(
-                  "py-1 px-2 text-[#7C7E81] text-[12px] leading-4 font-medium bg-[#18191C] border border-[#35363B] rounded-lg cursor-default",
-                  $connected && "cursor-pointer"
-                )}
-                onClick={handleMaxInputChange}
-              >
-                Max
-              </button>
-            </div>
+        <div className="flex items-center justify-between gap-2 text-[16px] leading-6">
+          <span className="text-[#7C7E81] font-medium">Wallet balance</span>
+          <div className="flex items-start gap-2">
+            <span className="font-semibold">
+              {formatNumber(
+                reservesData[asset?.address as TAddress]?.balance ?? 0,
+                "format"
+              )}{" "}
+              {assetData?.symbol}
+            </span>
+            <button
+              className={cn(
+                "py-1 px-2 text-[#7C7E81] text-[12px] leading-4 font-medium bg-[#18191C] border border-[#35363B] rounded-lg cursor-default",
+                $connected && "cursor-pointer"
+              )}
+              onClick={handleMaxInputChange}
+            >
+              Max
+            </button>
           </div>
         </div>
       </div>
