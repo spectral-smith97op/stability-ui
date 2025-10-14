@@ -14,7 +14,6 @@ import {
   exactToFixed,
   getBalance,
   formatNumber,
-  getAllowance,
   getTransactionReceipt,
   setLocalStoreHash,
 } from "@utils";
@@ -23,7 +22,7 @@ import { getGasLimit } from "../../functions/getGasLimit";
 
 import { account, connected, currentChainID, lastTx } from "@store";
 
-import { web3clients, wagmiConfig, AavePoolABI, ERC20ABI } from "@web3";
+import { web3clients, wagmiConfig, AavePoolABI } from "@web3";
 
 import type { TMarketReserve, TMarket, TAddress } from "@types";
 
@@ -36,12 +35,7 @@ type TProps = {
   assets: TMarketReserve[] | undefined;
 };
 
-type TReserveData = {
-  balance: string;
-  allowance: string;
-};
-
-type TReservesData = Record<TAddress, TReserveData>;
+type TReservesData = Record<TAddress, string>;
 
 const WithdrawForm: React.FC<TProps> = ({ network, market, asset, assets }) => {
   const assetData = getTokenData(asset?.address as TAddress);
@@ -107,20 +101,12 @@ const WithdrawForm: React.FC<TProps> = ({ network, market, asset, assets }) => {
         )
       : "0";
 
-    const balance = Number(
-      reservesData?.[asset?.aToken as TAddress]?.balance ?? 0
-    );
-
-    const allowance = Number(
-      reservesData[asset?.aToken as TAddress]?.balance ?? 0
-    );
+    const balance = Number(reservesData?.[asset?.aToken as TAddress] ?? 0);
 
     if (!value) {
       setButton("");
     } else if (value > balance) {
       setButton("insufficientBalance");
-    } else if (value < allowance) {
-      setButton("Approve");
     } else {
       setButton("Withdraw");
     }
@@ -132,89 +118,11 @@ const WithdrawForm: React.FC<TProps> = ({ network, market, asset, assets }) => {
   const handleMaxInputChange = () => {
     if ($connected) {
       const _maxBalance = exactToFixed(
-        reservesData?.[asset?.aToken as TAddress]?.balance ?? 0,
+        reservesData?.[asset?.aToken as TAddress] ?? 0,
         2
       );
 
       handleInputChange(_maxBalance);
-    }
-  };
-
-  const updateAllowance = async (minRequired?: number) => {
-    if (!assetData?.address || !$account) return;
-
-    const rawAllowance = await getAllowance(
-      client,
-      assetData.address,
-      $account,
-      market.pool
-    );
-
-    const allowance = Number(
-      formatUnits(rawAllowance, assetData.decimals ?? 18)
-    );
-
-    setReservesData((prev) => ({
-      ...prev,
-      [asset?.aToken]: {
-        ...prev[asset?.aToken],
-        allowance,
-      },
-    }));
-
-    if (minRequired && allowance >= minRequired) {
-      setButton("Withdraw");
-    }
-  };
-
-  const approve = async () => {
-    setTransactionInProgress(true);
-
-    const amount = Number(value);
-
-    if (!$account || !amount) return;
-
-    try {
-      setNeedConfirm(true);
-
-      const approveSum = parseUnits(String(amount), assetData?.decimals ?? 18);
-
-      const params: [TAddress, bigint] = [market.pool, approveSum];
-
-      const gasLimit = await getGasLimit(
-        client,
-        assetData?.address as TAddress,
-        ERC20ABI,
-        "approve",
-        params,
-        $account
-      );
-
-      const tx = await writeContract(wagmiConfig, {
-        address: assetData?.address as TAddress,
-        abi: ERC20ABI,
-        functionName: "approve",
-        args: params,
-        gas: gasLimit,
-      });
-
-      setNeedConfirm(false);
-
-      const receipt = await getTransactionReceipt(tx);
-
-      if (receipt?.status === "success") {
-        lastTx.set(receipt?.transactionHash);
-        await updateAllowance(amount);
-      }
-    } catch (error) {
-      setNeedConfirm(false);
-      await updateAllowance(amount);
-
-      if (error instanceof Error) {
-        errorHandler(error);
-      }
-    } finally {
-      setTransactionInProgress(false);
     }
   };
 
@@ -289,7 +197,6 @@ const WithdrawForm: React.FC<TProps> = ({ network, market, asset, assets }) => {
 
   const formHandler = async () => {
     const actionsMap: Record<string, () => Promise<void>> = {
-      Approve: approve,
       Withdraw: withdraw,
     };
 
@@ -304,19 +211,14 @@ const WithdrawForm: React.FC<TProps> = ({ network, market, asset, assets }) => {
       const _reservesData: TReservesData = Object.fromEntries(
         await Promise.all(
           assets.map(async (_asset) => {
-            console.log(_asset);
             const address = _asset.aToken as TAddress;
             const decimals = getTokenData(_asset.address)?.decimals ?? 18;
 
-            const [_balanceRaw, _allowanceRaw] = await Promise.all([
-              getBalance(client, address, $account),
-              getAllowance(client, address, $account, market.pool),
-            ]);
+            const _balanceRaw = await getBalance(client, address, $account);
 
             const balance = formatUnits(_balanceRaw, decimals);
-            const allowance = formatUnits(_allowanceRaw, decimals);
 
-            return [address, { balance, allowance }] as const;
+            return [address, balance] as const;
           })
         )
       );
@@ -355,11 +257,13 @@ const WithdrawForm: React.FC<TProps> = ({ network, market, asset, assets }) => {
           </div>
         </label>
         <div className="flex items-center justify-between gap-2 text-[16px] leading-6">
-          <span className="text-[#7C7E81] font-medium">Wallet balance</span>
+          <span className="text-[#7C7E81] font-medium">
+            Available to withdraw
+          </span>
           <div className="flex items-start gap-2">
             <span className="font-semibold">
               {formatNumber(
-                reservesData[asset?.aToken as TAddress]?.balance ?? 0,
+                reservesData[asset?.aToken as TAddress] ?? 0,
                 "format"
               )}{" "}
               {assetData?.symbol}
