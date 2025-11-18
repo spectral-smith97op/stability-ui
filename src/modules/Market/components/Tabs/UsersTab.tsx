@@ -4,13 +4,14 @@ import { Pagination } from "@ui";
 
 import { UsersColumnSort, UsersTable } from "../../ui";
 
-import { paginateData, dataSorter, cn } from "@utils";
-
 import {
-  getInitialStateFromUrl,
+  paginateData,
+  dataSorter,
+  cn,
   getSortedTableStateFromUrl,
-  getTableColumns,
-} from "../../functions";
+} from "@utils";
+
+import { getInitialStateFromUrl, getTableColumns } from "../../functions";
 
 import { useMarketUsers } from "../../hooks";
 
